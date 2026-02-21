@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensypro FF v1.0</title>
+    <style>
+        :root {
+            --primary: #5a00ff;
+            --bg: #000000;
+            --card: #0a0a0f;
+            --text: #ffffff;
+            --success: #00ff00;
+            --pink: #ff00ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 70px;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            border-right: 2px solid var(--primary);
+        }
+
+        .nav-btn {
+            background: #1a1a2e;
+            border: 1px solid #333;
+            color: #fff;
+            width: 50px;
+            height: 45px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-btn.active {
+            background: var(--pink);
+            box-shadow: 0 0 15px var(--pink);
+        }
+
+        .main { flex: 1; padding: 15px; overflow-y: auto; position: relative; }
+        
+        .status-msg { 
+            position: fixed; top: 15px; right: 15px;
+            color: var(--success); font-weight: bold; font-size: 0.8rem;
+            background: rgba(0,0,0,0.9); padding: 8px 12px;
+            border-radius: 5px; border: 1px solid var(--success);
+            opacity: 0; transition: 0.3s; z-index: 100;
+        }
+
+        .panel-ffh4x {
+            background: #050505;
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid #111;
+        }
+
+        select, button.action {
+            width: 100%; padding: 10px;
+            background: #0a0a0f; color: white;
+            border: 1px solid var(--primary);
+            border-radius: 5px; cursor: pointer;
+            margin-bottom: 8px; font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .res-box { 
+            background: #000; padding: 10px; border-radius: 5px; 
+            color: cyan; font-family: monospace; font-size: 0.75rem; 
+            border: 1px dashed #333; line-height: 1.4;
+        }
+
+        /* Estilo da aba 1 igual ao seu pedido */
+        .grid-header { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .toggle-box { background: #0a0a0f; border: 1px solid #222; padding: 8px; border-radius: 5px; display: flex; align-items: center; gap: 8px; font-size: 0.75rem; }
+        .toggle-box input { accent-color: var(--pink); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <button class="nav-btn active" onclick="openTab(event, 'aba1')">🎯</button>
+        <button class="nav-btn" onclick="openTab(event, 'aba2')">⚙️</button>
+        <button class="nav-btn" onclick="openTab(event, 'aba3')">📱</button>
+        <button class="nav-btn" onclick="openTab(event, 'aba4')">👤</button>
+    </div>
+
+    <div class="main">
+        <div id="status" class="status-msg"></div>
+        <h2 style="font-size: 1rem; color: var(--primary); margin-bottom: 15px;">Sensypro FF v1.0</h2>
+
+        <div id="aba1" class="tab-content" style="display: block;">
+            <div class="panel-ffh4x">
+                <div class="grid-header">
+                    <div class="toggle-box"><input type="checkbox"> Ativar Aimbot</div>
+                    <div class="toggle-box"><input type="checkbox"> Exibir FOV</div>
+                    <div class="toggle-box"><input type="checkbox"> Ignorar Deitado</div>
+                    <div class="toggle-box"><input type="checkbox"> Ignorar Paredes</div>
+                </div>
+                <select><option>Modo: Automático</option><option>Modo: Ao Atirar</option></select>
+                <select><option>Focar: Cabeça</option><option>Focar: Peito</option></select>
+                <p style="font-size: 0.7rem; color: #888; margin: 5px 0;">REGULAR FOV: [90.0]</p>
+                <input type="range" min="0" max="360" value="90" style="width: 100%; accent-color: var(--pink);">
+            </div>
+        </div>
+
+        <div id="aba2" class="tab-content" style="display: none;">
+            <div class="panel-ffh4x">
+                <button class="action" onclick="injetar('Antiban')">Injeção Antiban</button>
+                <button class="action" onclick="injetar('Antilag')">Injeção Antilag</button>
+                <button class="action" onclick="injetar('GPU Turbo')">Injeção Otimização GPU</button>
+                <button class="action" onclick="injetar('FPS 120')">Injeção Alta Performance FPS</button>
+            </div>
+        </div>
+
+        <div id="aba3" class="tab-content" style="display: none;">
+            <div class="panel-ffh4x">
+                <select id="marca" onchange="atualizarModelos()">
+                    <option value="">Selecione a Marca</option>
+                    <option value="samsung">Samsung</option>
+                    <option value="motorola">Motorola</option>
+                    <option value="xiaomi">Xiaomi</option>
+                    <option value="iphone">iPhone</option>
+                </select>
+                
+                <select id="modelo">
+                    <option>Selecione o Modelo</option>
+                </select>
+
+                <button class="action" style="border-color: var(--pink);" onclick="gerarSensi()">GERAR SENSI VIP</button>
+                <div id="resultado" class="res-box">Aguardando...</div>
+            </div>
+        </div>
+
+        <div id="aba4" class="tab-content" style="display: none;">
+            <div class="panel-ffh4x" style="text-align: center;">
+                <p><b>Projeto:</b> Sensypro FF</p>
+                <p><b>Versão:</b> 1.0 (Oficial)</p>
+                <p style="color: var(--pink); font-weight: bold;">Créditos: @pretinxiter</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modelosPorMarca = {
+            samsung: ["A05", "A15", "A20", "A32", "A54", "S20 FE", "S21", "S23 Ultra"],
+            motorola: ["Moto G22", "Moto G30", "Moto G52", "Moto G60", "Edge 30", "Edge 40"],
+            xiaomi: ["Poco X3 Pro", "Poco F5", "Redmi Note 11", "Redmi Note 12", "Redmi 13C"],
+            iphone: ["iPhone 11", "iPhone 12", "iPhone 13", "iPhone 14 Pro", "iPhone XR"]
+        };
+
+        function atualizarModelos() {
+            const marca = document.getElementById("marca").value;
+            const selectModelo = document.getElementById("modelo");
+            selectModelo.innerHTML = "";
+
+            if (modelosPorMarca[marca]) {
+                modelosPorMarca[marca].forEach(m => {
+                    let option = document.createElement("option");
+                    option.text = m;
+                    selectModelo.add(option);
+                });
+            } else {
+                selectModelo.innerHTML = "<option>Selecione o Modelo</option>";
+            }
+        }
+
+        function openTab(evt, tabName) {
+            const tabs = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabs.length; i++) tabs[i].style.display = "none";
+            const btns = document.getElementsByClassName("nav-btn");
+            for (let i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.classList.add("active");
+        }
+
+        function injetar(tipo) {
+            const status = document.getElementById("status");
+            status.innerText = "Injeção " + tipo + " aplicada!";
+            status.style.opacity = "1";
+            setTimeout(() => { status.style.opacity = "0"; }, 2000);
+        }
+
+        function gerarSensi() {
+            const mod = document.getElementById("modelo").value;
+            const r = (n1, n2) => Math.floor(Math.random() * (n2 - n1 + 1)) + n1;
+            
+            document.getElementById('resultado').innerHTML = `
+                <b>DEVICE: ${mod.toUpperCase()}</b><br>
+                GERAL: ${r(92, 110)} | PONTO: ${r(90, 115)}<br>
+                2X: ${r(88, 108)} | 4X: ${r(85, 105)}<br>
+                OLHADINHA: ${r(80, 100)}<br>
+                DPI: ${r(580, 800)} | CURSOR: MAX<br>
+                PONTEIRO: MIN | VELOC.: RÁPIDA
+            `;
+        }
+    </script>
+</body>
+</html>
